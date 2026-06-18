@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<template id="__bundler_thumbnail" data-bg-color="#04121f">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#14344e"/>
+        <stop offset="0.55" stop-color="#071626"/>
+        <stop offset="1" stop-color="#000005"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="800" fill="url(#tg)"/>
+    <line x1="600" y1="170" x2="600" y2="630" stroke="#6fd6e8" stroke-opacity="0.35" stroke-width="3"/>
+    <circle cx="600" cy="250" r="11" fill="#6fd6e8"/>
+    <circle cx="600" cy="400" r="11" fill="#6fa6e8"/>
+    <circle cx="600" cy="550" r="11" fill="#9b8fe8"/>
+    <circle cx="600" cy="400" r="11" fill="#6fa6e8"/>
+    <path d="M600 600 l36 0 l0 30 l-72 0 l0 -30 z" fill="none" stroke="#6fd6e8" stroke-opacity="0.5" stroke-width="3"/>
+  </svg>
+</template>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow-x:hidden}
+  *{box-sizing:border-box}
+  ::selection{background:rgba(111,214,232,0.3)}
+  @keyframes snowfall{from{transform:translateY(-40px)}to{transform:translateY(112vh)}}
+  @keyframes hintbob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(7px);opacity:1}}
+</style>
+</helmet>
+
+<div style="position:relative;width:100%;min-height:100vh;font-family:'Space Grotesk',sans-serif;color:#dce9f0;background:#000">
+
+  <div id="bg" style="position:fixed;inset:0;z-index:0;background:linear-gradient(180deg, rgb(20,52,78), rgb(7,22,40))"></div>
+  <div style="position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 75% at 50% -12%, rgba(120,180,210,0.10), rgba(0,0,0,0) 55%)"></div>
+  <div id="snow" style="position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none">
+    <sc-for list="{{ snow }}" as="p" hint-placeholder-count="6">
+      <div style="{{ p.style }}"></div>
+    </sc-for>
+  </div>
+
+  <!-- DEPTH GAUGE (left edge) -->
+  <div style="position:fixed;left:0;top:0;bottom:0;width:104px;z-index:50;pointer-events:none">
+    <div style="position:absolute;left:34px;top:80px;bottom:80px;width:2px;background:rgba(111,214,232,0.12)"></div>
+    <div id="gfill" style="position:absolute;left:34px;top:80px;width:2px;height:0;transform:translateX(-50%);margin-left:1px;background:linear-gradient(180deg, rgba(111,214,232,0.5), var(--accent,#6fd6e8));box-shadow:0 0 8px rgba(111,214,232,0.6)"></div>
+    <sc-for list="{{ ticks }}" as="tk" hint-placeholder-count="12">
+      <div style="{{ tk.style }}">
+        <div style="width:9px;height:1px;background:rgba(111,214,232,0.4)"></div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(140,178,196,0.6);white-space:nowrap">{{ tk.label }}</div>
+      </div>
+    </sc-for>
+    <div id="gmarker" style="position:absolute;left:34px;top:80px;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:var(--accent,#6fd6e8);box-shadow:0 0 14px rgba(111,214,232,0.9)"></div>
+  </div>
+
+  <!-- LIVE READOUT -->
+  <div style="position:fixed;left:108px;top:26px;z-index:50;pointer-events:none">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.22em;color:rgba(140,178,196,0.7)">CURRENT DEPTH</div>
+    <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px">
+      <span id="depthVal" style="font-family:'IBM Plex Mono',monospace;font-size:clamp(30px,4vw,46px);font-weight:500;color:#eef8fb;text-shadow:0 0 20px rgba(111,214,232,0.35)">0</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--accent,#6fd6e8)">m</span>
+    </div>
+    <div id="zoneVal" style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent,#6fd6e8);margin-top:4px">Descending</div>
+    <div style="display:flex;gap:16px;margin-top:16px">
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;color:rgba(140,178,196,0.6)">PRESSURE</div>
+        <div id="presVal" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#cfe7ef;margin-top:3px">0 atm</div>
+      </div>
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;color:rgba(140,178,196,0.6)">TEMP</div>
+        <div id="tempVal" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#cfe7ef;margin-top:3px">— °C</div>
+      </div>
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;color:rgba(140,178,196,0.6)">LIGHT</div>
+        <div id="lightVal" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#cfe7ef;margin-top:3px">Fading</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEO LOCATOR -->
+  <div style="position:fixed;right:24px;bottom:24px;width:212px;z-index:50;background:rgba(6,16,28,0.62);border:1px solid rgba(111,214,232,0.18);border-radius:4px;padding:12px 12px 11px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.18em;color:rgba(140,178,196,0.7)">REFERENCE POSITIONS · PACIFIC</div>
+    <div style="position:relative;width:100%;height:92px;margin-top:9px;border:1px solid rgba(111,214,232,0.14);border-radius:3px;background:rgba(111,214,232,0.04);overflow:hidden">
+      <div style="position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(111,214,232,0.12)"></div>
+      <div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(111,214,232,0.07)"></div>
+      <div style="{{ geoMariana }}"></div>
+      <div style="{{ geoNemo }}"></div>
+    </div>
+    <div style="margin-top:9px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#cfe7ef"><span style="color:var(--accent,#6fd6e8)">●</span> Mariana · Challenger Deep</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(140,178,196,0.7);margin-top:2px;margin-left:13px">11.35°N · 142.20°E · 10,994 m</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#cfe7ef;margin-top:7px"><span style="color:#e8b56f">●</span> Point Nemo</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(140,178,196,0.7);margin-top:2px;margin-left:13px">48.53°S · 123.24°W</div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section style="position:relative;z-index:5;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.36em;color:var(--accent,#6fd6e8);margin-bottom:22px">OCEANIC&nbsp;&nbsp;DESCENT</div>
+    <h1 style="font:600 clamp(52px,11vw,150px)/0.95 'Space Grotesk',sans-serif;letter-spacing:-0.02em;margin:0;color:#eef8fb">THE DESCENT</h1>
+    <p style="max-width:620px;margin:26px auto 0;font:400 17px/1.62 'Space Grotesk',sans-serif;color:#a9c7d8;text-wrap:pretty">From the bathypelagic midnight zone to Challenger Deep — a vertical traverse of eleven named depths across three layers of the deep ocean.</p>
+    <div style="margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em">
+      <span style="border:1px solid rgba(111,214,232,0.25);border-radius:999px;padding:6px 13px;color:#9fc2d3">Bathypelagic · 1,000–4,000 m</span>
+      <span style="border:1px solid rgba(111,214,232,0.25);border-radius:999px;padding:6px 13px;color:#9fc2d3">Abyssal · 4,000–6,000 m</span>
+      <span style="border:1px solid rgba(111,214,232,0.25);border-radius:999px;padding:6px 13px;color:#9fc2d3">Hadal · 6,000 m+</span>
+    </div>
+    <div style="margin-top:48px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.22em;color:var(--accent,#6fd6e8);animation:hintbob 2.2s ease-in-out infinite">SCROLL TO DESCEND ↓</div>
+  </section>
+
+  <!-- DESCENT -->
+  <div id="descent" style="{{ descentStyle }}">
+    <div style="position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:linear-gradient(180deg, rgba(111,214,232,0.04), rgba(111,214,232,0.24) 5%, rgba(111,214,232,0.24) 93%, rgba(111,214,232,0));z-index:4"></div>
+
+    <sc-for list="{{ refs }}" as="r" hint-placeholder-count="5">
+      <sc-if value="{{ r.hasBig }}" hint-placeholder-val="{{ true }}">
+        <div style="{{ r.bigStyle }}">{{ r.big }}</div>
+      </sc-if>
+      <div style="{{ r.lineStyle }}"></div>
+      <div style="{{ r.labelStyle }}">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#7fa8ba;letter-spacing:0.03em">{{ r.label }}</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(111,214,232,0.55);margin-top:2px">{{ r.depthTag }}</div>
+      </div>
+    </sc-for>
+
+    <sc-for list="{{ tracks }}" as="t" hint-placeholder-count="11">
+      <div style="{{ t.wrapStyle }}">
+        <div style="{{ t.connStyle }}"></div>
+        <div style="{{ t.nodeStyle }}"></div>
+        <div style="{{ t.cardStyle }}">
+          <div data-reveal="1" style="opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);background:rgba(8,20,34,0.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(111,214,232,0.16);border-radius:5px;padding:18px 20px;box-shadow:0 10px 44px rgba(0,0,0,0.45)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px">
+              <div style="font:600 21px/1.22 'Space Grotesk',sans-serif;color:#eef8fb;letter-spacing:-0.01em">{{ t.name }}</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:27px;font-weight:500;color:var(--accent,#6fd6e8);white-space:nowrap;text-shadow:0 0 16px rgba(111,214,232,0.4)">{{ t.depthLabel }}</div>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:7px;margin-top:11px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#84c6d6">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#6fd6e8);display:inline-block"></span>{{ t.zone }}
+            </div>
+            <div style="margin-top:11px;font:400 14px/1.62 'Space Grotesk',sans-serif;color:#aecada;text-wrap:pretty">{{ t.blurb }}</div>
+            <div style="display:flex;gap:18px;margin-top:14px;padding-top:13px;border-top:1px solid rgba(111,214,232,0.12)">
+              <div style="flex:1">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;color:rgba(150,185,205,0.6);text-transform:uppercase">Pressure</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#cfe7ef;margin-top:3px">{{ t.pressure }}</div>
+              </div>
+              <div style="flex:1">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;color:rgba(150,185,205,0.6);text-transform:uppercase">Temp</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#cfe7ef;margin-top:3px">{{ t.temp }}</div>
+              </div>
+              <div style="flex:1">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;color:rgba(150,185,205,0.6);text-transform:uppercase">Light</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#cfe7ef;margin-top:3px">{{ t.light }}</div>
+              </div>
+            </div>
+            <sc-if value="{{ t.hasComparison }}" hint-placeholder-val="{{ true }}">
+              <div style="margin-top:13px;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.5;color:#8fb6c6;background:rgba(111,214,232,0.06);border-left:2px solid var(--accent,#6fd6e8);padding:7px 11px;border-radius:0 3px 3px 0">{{ t.comparison }}</div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="{{ floorStyle }}"></div>
+    <div style="{{ floorLabelStyle }}">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.3em;color:var(--accent,#6fd6e8);margin-bottom:14px">THE FLOOR</div>
+      <div style="font:700 clamp(34px,6vw,72px)/1 'Space Grotesk',sans-serif;color:#eef8fb;letter-spacing:-0.01em">CHALLENGER DEEP</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--accent,#6fd6e8);margin-top:14px">10,994 m</div>
+      <div style="max-width:440px;margin:14px auto 0;font:400 14px/1.6 'Space Grotesk',sans-serif;color:#8fb6c6;text-wrap:pretty">The deepest known point in the world ocean, in the Mariana Trench. Absolute darkness, near-freezing water, and pressure over 1,000 atmospheres.</div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;accent&quot;: {&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6fd6e8&quot;,&quot;options&quot;:[&quot;#6fd6e8&quot;,&quot;#6fe8b0&quot;,&quot;#9b8fe8&quot;,&quot;#e8c46f&quot;],&quot;tsType&quot;:&quot;string&quot;},
+  &quot;floorTone&quot;: {&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#000005&quot;,&quot;options&quot;:[&quot;#000005&quot;,&quot;#04121f&quot;,&quot;#0a0a10&quot;],&quot;tsType&quot;:&quot;string&quot;},
+  &quot;snowDensity&quot;: {&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:38,&quot;min&quot;:0,&quot;max&quot;:80,&quot;step&quot;:2,&quot;tsType&quot;:&quot;number&quot;},
+  &quot;revealOnScroll&quot;: {&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}
+}">
+class Component extends DCLogic {
+  P(d){ return (d - 700) * 1.05; }
+  tempAt(d){
+    if(d<=1000) return 5.5 - (d/1000)*1.0;
+    if(d<=4000) return 4.5 - ((d-1000)/3000)*2.0;
+    if(d<=9000) return 2.5 - ((d-4000)/5000)*1.5;
+    return 1.0 + (Math.min(d,11000)-9000)/2000*1.5;
+  }
+  hexToRgb(h){ h=(h||'').replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h,16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+  colorAt(d){
+    const fr=this.hexToRgb(this.props.floorTone||'#000005');
+    const stops=[
+      {d:0,c:[20,52,78]},{d:1000,c:[12,36,60]},{d:4000,c:[7,22,40]},
+      {d:6000,c:[4,13,26]},
+      {d:8500,c:[Math.min(255,fr[0]+3),Math.min(255,fr[1]+6),Math.min(255,fr[2]+10)]},
+      {d:11000,c:fr}
+    ];
+    let a=stops[0], b=stops[stops.length-1];
+    for(let i=0;i<stops.length-1;i++){ if(d>=stops[i].d && d<=stops[i+1].d){a=stops[i];b=stops[i+1];break;} }
+    if(d>=stops[stops.length-1].d){a=b=stops[stops.length-1];}
+    const t=b.d===a.d?0:(d-a.d)/(b.d-a.d);
+    const mix=k=>Math.round(a.c[k]+(b.c[k]-a.c[k])*t);
+    const base=[mix(0),mix(1),mix(2)];
+    const f=Math.max(0,Math.min(1,1-d/2600));
+    const top=[Math.round(base[0]+22*f),Math.round(base[1]+40*f),Math.round(base[2]+52*f)];
+    const dk=[Math.round(base[0]*0.5),Math.round(base[1]*0.5),Math.round(base[2]*0.5)];
+    return `linear-gradient(180deg, rgb(${top[0]},${top[1]},${top[2]}) 0%, rgb(${base[0]},${base[1]},${base[2]}) 52%, rgb(${dk[0]},${dk[1]},${dk[2]}) 100%)`;
+  }
+  fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+  constructor(props){
+    super(props);
+    const P=d=>this.P(d);
+    const raw=[
+      ['Hypnosis',1824,'Bathypelagic','Descending into the bathypelagic zone — the permanent midnight layer where sunlight disappears entirely. This zone begins at 1,000 m.',''],
+      ['Mine',2734,'Bathypelagic','Mid-bathypelagic. Crushing pressure, near-freezing temperatures, and only bioluminescent light.',''],
+      ['Like That',3644,'Bathypelagic','Approaching the lower boundary of the midnight zone and the threshold of the abyssal zone, which begins around 4,000 m.',''],
+      ['The Love You Want',4554,'Abyssal','Inside the abyssal zone, near the average depth of the ocean floor (~3,700 m). Roughly three-quarters of the entire ocean floor lies at these depths.','≈ 75% of all ocean floor sits in the abyssal zone.'],
+      ['Fall For Me',5464,'Abyssal','Deep abyssal plains — near the lower boundary, just before the hadal zone begins.',''],
+      ['Alkaline',6374,'Hadal','Entering the hadal zone — named for Hades, Greek god of the underworld. Depths below 6,000 m exist almost exclusively inside oceanic trenches.','Hadal depths occur below 6,000 m, almost only in trenches.'],
+      ['Distraction',7284,'Hadal','Deep inside a trench system. About 94% of the hadal zone exists within subduction trenches.','~94% of hadal volume lies in subduction trenches.'],
+      ['Descending',8194,'Hadal','Nearing the height of Mount Everest. Everest inverted would reach 8,849 m — this depth sits just short of that point.','Mount Everest stands 8,849 m tall.'],
+      ['Telomeres',9104,'Hadal','Beyond Everest inverted. Absolute darkness, near-zero temperature, and pressure exceeding 900 atmospheres.','Deeper than Everest is tall (8,849 m).'],
+      ['High Water',10014,'Hadal','Closing in on the absolute floor. The deepest point in the ocean — the Mariana Trench — reaches ~10,994 m.',''],
+      ['Missing Limbs',10924,'Hadal','Challenger Deep — the deepest known point in the world ocean, ~10,994 m. Resting near the very bottom.','Challenger Deep ≈ 10,994 m.']
+    ];
+    const zc={Bathypelagic:'#6fd6e8',Abyssal:'#6fa6e8',Hadal:'#9b8fe8'};
+    this.tracks=raw.map((r,i)=>{
+      const name=r[0],depth=r[1],zone=r[2],blurb=r[3],comp=r[4];
+      const px=P(depth), even=i%2===0;
+      return {
+        name, zone, blurb,
+        depthLabel:this.fmt(depth)+' m',
+        pressure:this.fmt(depth/10)+' atm',
+        temp:this.tempAt(depth).toFixed(1)+' °C',
+        light: depth<6000?'Bioluminescence':'Total darkness',
+        hasComparison: !!comp,
+        comparison: comp,
+        wrapStyle:{position:'absolute',top:px+'px',left:0,width:'100%',height:'0px',zIndex:5},
+        nodeStyle:{position:'absolute',left:'50%',top:'0',transform:'translate(-50%,-50%)',width:'15px',height:'15px',borderRadius:'50%',background:zc[zone],boxShadow:'0 0 0 4px rgba(111,214,232,0.10), 0 0 18px 3px '+zc[zone],zIndex:6},
+        connStyle: even
+          ? {position:'absolute',top:'0',left:'50%',width:'56px',height:'1px',transform:'translateY(-50%)',background:'linear-gradient(90deg, '+zc[zone]+', rgba(111,214,232,0.08))',zIndex:5}
+          : {position:'absolute',top:'0',right:'50%',width:'56px',height:'1px',transform:'translateY(-50%)',background:'linear-gradient(270deg, '+zc[zone]+', rgba(111,214,232,0.08))',zIndex:5},
+        cardStyle: even
+          ? {position:'absolute',top:'0',left:'calc(50% + 56px)',width:'min(42vw,430px)',transform:'translateY(-50%)'}
+          : {position:'absolute',top:'0',right:'calc(50% + 56px)',width:'min(42vw,430px)',transform:'translateY(-50%)'}
+      };
+    });
+    const rf=[
+      {depth:1000,big:'BATHYPELAGIC',label:'Sunlight ends · midnight zone begins'},
+      {depth:3700,label:'Average depth of the ocean floor'},
+      {depth:4000,big:'ABYSSAL',label:'Abyssal zone begins'},
+      {depth:6000,big:'HADAL',label:'Hadal zone begins · named for Hades'},
+      {depth:8849,label:'Mount Everest, inverted'}
+    ];
+    this.refs2=rf.map(r=>{
+      const px=P(r.depth), zl=!!r.big;
+      return {
+        big:r.big||'', hasBig:!!r.big, label:r.label, depthTag:this.fmt(r.depth)+' m',
+        lineStyle:{position:'absolute',top:px+'px',left:0,width:'100%',borderTop:'1px '+(zl?'solid':'dashed')+' rgba(111,214,232,'+(zl?0.3:0.16)+')',zIndex:3},
+        labelStyle:{position:'absolute',top:px+'px',right:'28px',transform:'translateY(-135%)',textAlign:'right',zIndex:4,pointerEvents:'none'},
+        bigStyle:{position:'absolute',top:px+'px',left:'50%',transform:'translate(-50%,-50%)',font:"700 clamp(46px,9vw,128px)/1 'Space Grotesk',sans-serif",color:'rgba(111,214,232,0.055)',letterSpacing:'0.04em',whiteSpace:'nowrap',zIndex:2,pointerEvents:'none'}
+      };
+    });
+    this.ticks=[];
+    for(let d=0;d<=11000;d+=1000){
+      const frac=d/11000;
+      this.ticks.push({label:this.fmt(d), style:{position:'absolute',left:'34px',top:'calc(80px + '+frac+' * (100vh - 160px))',transform:'translateY(-50%)',display:'flex',alignItems:'center',gap:'7px'}});
+    }
+    this.snowPool=[];
+    for(let i=0;i<80;i++){
+      const sz=(1+Math.random()*2.4), op=(0.12+Math.random()*0.32), dur=(14+Math.random()*22), del=(-Math.random()*30);
+      this.snowPool.push({style:{position:'absolute',top:'0',left:(Math.random()*100).toFixed(2)+'%',width:sz.toFixed(1)+'px',height:sz.toFixed(1)+'px',borderRadius:'50%',background:'rgba(200,228,240,'+op.toFixed(2)+')',animation:'snowfall '+dur.toFixed(1)+'s linear '+del.toFixed(1)+'s infinite',willChange:'transform'}});
+    }
+    this.geoMariana={position:'absolute',left:'89.5%',top:'43.7%',transform:'translate(-50%,-50%)',width:'9px',height:'9px',borderRadius:'50%',background:'var(--accent,#6fd6e8)',boxShadow:'0 0 10px var(--accent,#6fd6e8)'};
+    this.geoNemo={position:'absolute',left:'15.8%',top:'76.9%',transform:'translate(-50%,-50%)',width:'8px',height:'8px',borderRadius:'50%',background:'#e8b56f',boxShadow:'0 0 9px #e8b56f'};
+    this.descentHeight=P(11600);
+    this.floorTop=P(11200);
+    this.floorLabelTop=P(11240)+60;
+  }
+  applyAccent(){ try{ document.documentElement.style.setProperty('--accent', this.props.accent||'#6fd6e8'); }catch(e){} }
+  applyReveal(){
+    const on = this.props.revealOnScroll!==false;
+    const els=Array.from(document.querySelectorAll('[data-reveal]'));
+    if(!on){ els.forEach(el=>{el.style.opacity='1';el.style.transform='translateY(0)';}); this._revealEls=[]; return; }
+    // reset any that were force-shown, then let the rAF loop reveal on scroll
+    els.forEach(el=>{ if(el.style.opacity==='1'){ /* keep shown */ } });
+    this._revealEls = els.filter(el=>el.style.opacity!=='1');
+  }
+  revealInView(){
+    if(!this._revealEls || !this._revealEls.length) return;
+    const trigger = window.innerHeight * 0.88;
+    this._revealEls = this._revealEls.filter(el=>{
+      const top = el.getBoundingClientRect().top;
+      if(top < trigger){ el.style.opacity='1'; el.style.transform='translateY(0)'; return false; }
+      return true;
+    });
+  }
+  componentDidMount(){
+    this._lastDepth=-1;
+    this.applyAccent();
+    this.applyReveal();
+    this.onScroll=()=>this.update();
+    // capture-phase catches whichever element actually scrolls (window OR body)
+    window.addEventListener('scroll',this.onScroll,{passive:true,capture:true});
+    window.addEventListener('resize',this.onScroll,{passive:true});
+    document.addEventListener('scroll',this.onScroll,{passive:true,capture:true});
+    const loop=()=>{ this.update(); this._raf=requestAnimationFrame(loop); };
+    this._raf=requestAnimationFrame(loop);
+  }
+  componentDidUpdate(){ this.applyAccent(); this.applyReveal(); this._lastDepth=-1; this.update(); }
+  componentWillUnmount(){
+    if(this._raf) cancelAnimationFrame(this._raf);
+    if(this._io)this._io.disconnect();
+    if(this.onScroll){
+      window.removeEventListener('scroll',this.onScroll,{capture:true});
+      window.removeEventListener('resize',this.onScroll);
+      document.removeEventListener('scroll',this.onScroll,{capture:true});
+    }
+  }
+  update(){
+    const cont=document.getElementById('descent'); if(!cont) return;
+    const win=window.innerHeight, rect=cont.getBoundingClientRect();
+    this.revealInView();
+    let depth=700 + (win*0.5 - rect.top)/1.05;
+    depth=Math.max(0,Math.min(11000,depth));
+    if(Math.abs(depth-this._lastDepth)<0.4) return;
+    this._lastDepth=depth;
+    const set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
+    set('depthVal',this.fmt(depth));
+    const zone= depth<1000?'Descending': depth<4000?'Bathypelagic': depth<6000?'Abyssal':'Hadal';
+    set('zoneVal', depth>=10994?'Seafloor':zone);
+    set('presVal',this.fmt(depth/10)+' atm');
+    set('tempVal',this.tempAt(depth).toFixed(1)+' °C');
+    set('lightVal', depth<1000?'Fading':depth<6000?'Bioluminescence':'Darkness');
+    const frac=depth/11000;
+    const mk=document.getElementById('gmarker'); if(mk) mk.style.top='calc(80px + '+frac+' * (100vh - 160px))';
+    const fl=document.getElementById('gfill'); if(fl) fl.style.height='calc('+frac+' * (100vh - 160px))';
+    const bg=document.getElementById('bg'); if(bg) bg.style.background=this.colorAt(depth);
+  }
+  renderVals(){
+    return {
+      tracks:this.tracks, refs:this.refs2, ticks:this.ticks,
+      snow:this.snowPool.slice(0, Math.max(0, (this.props.snowDensity ?? 38))),
+      geoMariana:this.geoMariana, geoNemo:this.geoNemo,
+      descentStyle:{position:'relative',width:'100%',height:this.descentHeight+'px',zIndex:1},
+      floorStyle:{position:'absolute',left:0,width:'100%',top:this.floorTop+'px',bottom:'0',background:'linear-gradient(180deg, rgba(0,2,6,0) 0%, rgba(0,2,6,0.92) 32%, '+(this.props.floorTone||'#000005')+' 100%)',zIndex:7},
+      floorLabelStyle:{position:'absolute',left:0,width:'100%',top:this.floorLabelTop+'px',textAlign:'center',zIndex:8,padding:'0 24px'}
+    };
+  }
+}
+</script>
+</body>
+</html>
